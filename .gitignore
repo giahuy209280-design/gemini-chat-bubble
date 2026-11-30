@@ -1,0 +1,87 @@
+# =====================================================================
+# Android / Gradle / Kotlin
+# =====================================================================
+.gradle/
+**/.gradle/
+.kotlin/
+**/.kotlin/
+build/
+**/build/
+local.properties
+**/local.properties
+
+# Keep Gradle Wrapper JAR tracked!
+!gradle/wrapper/gradle-wrapper.jar
+!**/gradle/wrapper/gradle-wrapper.jar
+
+# Android binaries & signing keys (NEVER commit keystores)
+*.apk
+*.aab
+*.ap_
+*.dex
+*.keystore
+*.jks
+
+# Native / profiling / lint artifacts
+captures/
+**/captures/
+.cxx/
+**/.cxx/
+.externalNativeBuild/
+**/.externalNativeBuild/
+*.hprof
+lint-results*.html
+lint-results*.xml
+lint-results*.sarif
+
+# =====================================================================
+# IDEs & Editors (Android Studio, IntelliJ, VS Code, Xcode)
+# =====================================================================
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+*.swp
+*.swo
+*~
+
+# =====================================================================
+# Web / PWA / Node Tooling
+# =====================================================================
+node_modules/
+**/node_modules/
+dist/
+.cache/
+.parcel-cache/
+coverage/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Generated at deploy time by .github/workflows/deploy-pwa.yml
+ios-companion/pwa/shared-prompts.json
+
+# =====================================================================
+# Secrets & API Keys (NEVER commit credentials)
+# =====================================================================
+.env
+.env.*
+!.env.example
+secrets.properties
+**/secrets.properties
+apikey.properties
+**/apikey.properties
+google-services.json
+**/google-services.json
+
+# =====================================================================
+# OS Metadata
+# =====================================================================
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+ehthumbs.db
+Desktop.ini

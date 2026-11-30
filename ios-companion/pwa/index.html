@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <title>Gemini Chat Bubble</title>
+
+  <!-- iOS Web App / PWA Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Gemini Bubble" />
+  <meta name="theme-color" content="#e8edf4" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#1f2430" media="(prefers-color-scheme: dark)" />
+  <link rel="apple-touch-icon" href="icons/icon-180.png" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <!-- Subtle animated ambient blobs -->
+  <div class="bg-canvas" aria-hidden="true">
+    <div class="bg-blob bg-blob-1"></div>
+    <div class="bg-blob bg-blob-2"></div>
+    <div class="bg-blob bg-blob-3"></div>
+  </div>
+
+  <!-- Floating toast pill -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <div class="app-frame">
+    <div class="bubble-shell">
+      <header class="bubble-header">
+        <div class="brand">
+          <div class="brand-orb" aria-hidden="true">✦</div>
+          <div class="brand-meta">
+            <h1 class="brand-title">Gemini Bubble</h1>
+            <span id="active-model-badge" class="model-pill">gemini-2.5-flash</span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button
+            id="clear-btn"
+            type="button"
+            class="neu-icon-btn"
+            data-i18n-title="clearChatTitle"
+            data-i18n-aria-label="clearChatTitle"
+            title="Xóa cuộc trò chuyện"
+            aria-label="Xóa cuộc trò chuyện"
+          >
+            🗑
+          </button>
+          <button
+            id="settings-btn"
+            type="button"
+            class="neu-icon-btn"
+            data-i18n-title="settingsTitle"
+            data-i18n-aria-label="settingsTitle"
+            title="Cài đặt"
+            aria-label="Cài đặt"
+          >
+            ⚙
+          </button>
+        </div>
+      </header>
+
+      <main id="chat-log" class="chat-log" aria-live="polite">
+        <section id="welcome-card" class="welcome-card">
+          <div class="welcome-orb" aria-hidden="true">✦</div>
+          <h2 class="welcome-title" data-i18n="welcomeTitle">Xin chào! Mình là Gemini Bubble</h2>
+          <p class="welcome-subtitle" data-i18n="welcomeSubtitle">
+            Trả lời siêu gọn cho màn hình điện thoại. Hỏi nhanh hoặc chọn một gợi ý bên dưới:
+          </p>
+          <div class="welcome-suggestions">
+            <button type="button" class="suggestion-pill" data-suggestion-idx="0" data-i18n="suggestion1">
+              Tóm tắt 3 ý chính về AI Agent
+            </button>
+            <button type="button" class="suggestion-pill" data-suggestion-idx="1" data-i18n="suggestion2">
+              Dịch câu này sang tiếng Anh tự nhiên
+            </button>
+            <button type="button" class="suggestion-pill" data-suggestion-idx="2" data-i18n="suggestion3">
+              Viết tin nhắn xin nghỉ phép lịch sự
+            </button>
+          </div>
+        </section>
+      </main>
+
+      <div class="quick-bar" role="toolbar" data-i18n-aria-label="quickBarLabel" aria-label="Thao tác nhanh">
+        <button type="button" class="quick-pill" data-action="translate">
+          <span aria-hidden="true">🌐</span>
+          <span data-i18n="actionTranslate">Dịch nhanh</span>
+        </button>
+        <button type="button" class="quick-pill" data-action="summarize">
+          <span aria-hidden="true">📝</span>
+          <span data-i18n="actionSummarize">Tóm tắt</span>
+        </button>
+        <button type="button" class="quick-pill" data-action="explain">
+          <span aria-hidden="true">💡</span>
+          <span data-i18n="actionExplain">Giải thích ngắn</span>
+        </button>
+      </div>
+
+      <form id="chat-form" class="composer" novalidate>
+        <div class="composer-input-wrap">
+          <textarea
+            id="prompt-input"
+            rows="1"
+            data-i18n-placeholder="inputPlaceholder"
+            data-i18n-aria-label="inputAriaLabel"
+            placeholder="Nhập câu hỏi hoặc dán văn bản..."
+            aria-label="Nhập tin nhắn gửi Gemini"
+          ></textarea>
+        </div>
+        <button
+          id="send-btn"
+          type="submit"
+          class="send-orb-btn"
+          data-i18n-aria-label="sendLabel"
+          aria-label="Gửi"
+          disabled
+        >
+          <span id="send-btn-icon" aria-hidden="true">➤</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Reusable Custom Confirm / Info Modal -->
+  <div id="dialog-backdrop" class="modal-backdrop" hidden>
+    <div
+      id="dialog-card"
+      class="modal-card"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="dialog-title"
+      aria-describedby="dialog-message"
+    >
+      <div id="dialog-icon" class="dialog-icon" aria-hidden="true">✦</div>
+      <h2 id="dialog-title" class="dialog-title"></h2>
+      <p id="dialog-message" class="dialog-message"></p>
+      <div class="dialog-actions">
+        <button id="dialog-cancel-btn" type="button" class="neu-btn neu-btn-secondary"></button>
+        <button id="dialog-confirm-btn" type="button" class="neu-btn neu-btn-primary"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Bottom-Sheet Modal -->
+  <div id="settings-backdrop" class="modal-backdrop sheet-backdrop" hidden>
+    <div
+      id="settings-sheet"
+      class="settings-sheet"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="settings-heading"
+    >
+      <div class="sheet-handle-wrap" aria-hidden="true">
+        <div class="sheet-handle"></div>
+      </div>
+
+      <div class="sheet-header">
+        <h2 id="settings-heading" data-i18n="settingsHeading">Cài đặt Gemini Bubble</h2>
+        <button
+          id="close-settings-btn"
+          type="button"
+          class="neu-icon-btn neu-icon-btn-sm"
+          data-i18n-aria-label="closeLabel"
+          aria-label="Đóng"
+        >
+          ✕
+        </button>
+      </div>
+
+      <form id="settings-form" class="sheet-form" novalidate>
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="api-key-input" data-i18n="apiKeyLabel">GEMINI_API_KEY</label>
+            <a
+              href="https://aistudio.google.com/apikey"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-link"
+              data-i18n="getKeyLink"
+            >
+              Lấy API Key ↗
+            </a>
+          </div>
+          <div class="input-with-toggle">
+            <input
+              id="api-key-input"
+              type="password"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              data-i18n-placeholder="apiKeyPlaceholder"
+              placeholder="Dán API key từ Google AI Studio..."
+            />
+            <button
+              id="toggle-key-vis-btn"
+              type="button"
+              class="vis-toggle-btn"
+              data-i18n-aria-label="toggleKeyVis"
+              aria-label="Hiện hoặc ẩn API key"
+            >
+              👁
+            </button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="model-select" data-i18n="modelLabel">Model Gemini</label>
+          <select id="model-select" class="neu-select">
+            <option value="gemini-2.5-flash" data-i18n="model25Flash">gemini-2.5-flash (Khuyên dùng)</option>
+            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+            <option value="gemini-flash-latest">gemini-flash-latest</option>
+            <option value="__custom__" data-i18n="modelCustomOption">Tùy chỉnh…</option>
+          </select>
+        </div>
+
+        <div id="custom-model-group" class="field-group" hidden>
+          <label for="custom-model-input" data-i18n="customModelLabel">Tên model tùy chỉnh</label>
+          <input
+            id="custom-model-input"
+            type="text"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            data-i18n-placeholder="customModelPlaceholder"
+            placeholder="vd: gemini-2.5-flash"
+          />
+        </div>
+
+        <div class="field-group">
+          <label for="lang-select" data-i18n="langLabel">Ngôn ngữ giao diện &amp; Prompt</label>
+          <select id="lang-select" class="neu-select">
+            <option value="vi">Tiếng Việt</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+
+        <p class="security-note" data-i18n="securityNote">
+          API key chỉ được lưu trong localStorage trên trình duyệt của bạn và gửi trực tiếp tới generativelanguage.googleapis.com.
+        </p>
+
+        <div id="key-check-status" class="key-check-status" role="status" aria-live="polite" hidden></div>
+
+        <div class="sheet-actions-top">
+          <button id="test-key-btn" type="button" class="neu-btn neu-btn-secondary" data-i18n="testKeyBtn">
+            Kiểm tra key
+          </button>
+          <button id="delete-key-btn" type="button" class="neu-btn neu-btn-danger" data-i18n="deleteKeyBtn">
+            Xóa key
+          </button>
+        </div>
+
+        <button id="save-settings-btn" type="submit" class="neu-btn neu-btn-primary sheet-save-btn" data-i18n="saveBtn">
+          Lưu
+        </button>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

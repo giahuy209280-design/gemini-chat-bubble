@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#5B7CFA</color>
+    <color name="chat_card_bg">#F8FAFD</color>
+    <color name="chat_text">#1E2430</color>
+    <color name="chat_muted">#667085</color>
+    <color name="chat_stroke">#DCE3EE</color>
+    <color name="chat_icon">#344054</color>
+    <color name="chat_input_bg">#EEF2F8</color>
+    <color name="accent">#5B7CFA</color>
+    <color name="error">#DC3545</color>
+    <color name="success">#16A34A</color>
+</resources>

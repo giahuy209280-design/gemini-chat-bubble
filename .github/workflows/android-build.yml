@@ -1,0 +1,45 @@
+name: Android Bubble CI
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "android-bubble/**"
+      - ".github/workflows/android-build.yml"
+  pull_request:
+    paths:
+      - "android-bubble/**"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android-bubble
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make gradlew executable
+        run: chmod +x gradlew
+
+      - name: Build Debug APK
+        run: ./gradlew assembleDebug
+
+      - name: Upload Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: gemini-chat-bubble-debug
+          path: android-bubble/app/build/outputs/apk/debug/*.apk

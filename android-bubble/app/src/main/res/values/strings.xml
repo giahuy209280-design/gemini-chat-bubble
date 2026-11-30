@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Gemini Chat Bubble</string>
+    <string name="setup_subtitle">Floating Gemini chat bubble across all your Android apps.</string>
+
+    <string name="overlay_guide_title">Allow Display Over Other Apps</string>
+    <string name="overlay_guide_why">Android requires the SYSTEM_ALERT_WINDOW permission so Gemini can float above other apps like Messenger chat heads.</string>
+    <string name="overlay_guide_steps">1. Tap the button below to open Android Settings.\n2. Find \"Gemini Chat Bubble\" in the app list.\n3. Turn on \"Allow display over other apps\".\n4. Press Back to return here.</string>
+    <string name="overlay_guide_oem_note">Note for Xiaomi/MIUI, Oppo/ColorOS, Vivo: if the bubble does not appear in background, also enable \"Display pop-up windows while running in the background\" or Autostart in App Info.</string>
+    <string name="grant_overlay_button">Open Permission Settings</string>
+    <string name="overlay_granted">Overlay permission granted!</string>
+
+    <string name="checklist_overlay">Display over other apps</string>
+    <string name="checklist_notifications">Foreground notification permission</string>
+    <string name="grant_notifications_short">Allow</string>
+    <string name="checklist_api_key">Gemini API key saved locally</string>
+
+    <string name="api_key_section_title">Gemini API Key</string>
+    <string name="get_api_key_link">Get Key ↗</string>
+    <string name="api_key_label">GEMINI_API_KEY</string>
+    <string name="show_key">Show</string>
+    <string name="hide_key">Hide</string>
+    <string name="save_key_button">Save</string>
+    <string name="verify_key_button">Verify</string>
+    <string name="delete_key_button">Delete</string>
+    <string name="verifying_key">Verifying key…</string>
+    <string name="key_verify_ok">✓ API key is valid and model is reachable.</string>
+    <string name="key_saved_status">✓ API key saved (encrypted via Android Keystore).</string>
+    <string name="key_cleared_status">API key removed from device.</string>
+
+    <string name="model_section_title">Model</string>
+    <string name="model_label">Gemini model name</string>
+
+    <string name="start_bubble_button">Start Bubble</string>
+    <string name="stop_bubble_button">Stop Bubble</string>
+    <string name="bubble_started">Floating Gemini bubble started!</string>
+
+    <string name="bubble_content_description">Gemini floating chat bubble</string>
+    <string name="dismiss_bubble_description">Drop here to close bubble</string>
+    <string name="notification_channel_name">Gemini Bubble Service</string>
+    <string name="notification_channel_description">Keeps the floating Gemini chat bubble active.</string>
+    <string name="notification_title">Gemini Bubble Active</string>
+    <string name="notification_text">Tap the floating bubble anytime to ask Gemini.</string>
+    <string name="notification_action_open_chat">Open Chat</string>
+    <string name="notification_action_stop">Stop</string>
+
+    <string name="mini_chat_title">Gemini Bubble</string>
+    <string name="clear_chat_description">Clear conversation</string>
+    <string name="close_mini_chat">Close mini chat</string>
+    <string name="mini_chat_hint">Ask Gemini or paste text…</string>
+    <string name="paste_clipboard_description">Paste from clipboard</string>
+    <string name="send_prompt">Send</string>
+    <string name="mini_chat_placeholder">Ask a quick question or tap the clipboard icon to paste copied text.</string>
+    <string name="thinking_label">Thinking…</string>
+    <string name="copy_answer">Copy</string>
+    <string name="copied">Copied to clipboard</string>
+    <string name="clipboard_empty">Clipboard is empty.</string>
+    <string name="open_app_button">Open App</string>
+    <string name="chat_you_prefix">You: %1$s</string>
+
+    <string name="err_missing_key">No Gemini API key found. Tap Open App to enter your key.</string>
+    <string name="err_invalid_key">Invalid API key or missing permission. Please check your key in the app.</string>
+    <string name="err_model_not_found">Model not found. Please check the model name in the app.</string>
+    <string name="err_quota">Rate limit or quota exceeded (429). Please try again shortly.</string>
+    <string name="err_network">Network error. Please check your internet connection.</string>
+    <string name="err_stopped">Request cancelled.</string>
+    <string name="err_blocked">Gemini could not answer this request (%1$s).</string>
+    <string name="err_empty">No response text returned from Gemini.</string>
+</resources>

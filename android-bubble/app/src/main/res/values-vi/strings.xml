@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Gemini Chat Bubble</string>
+    <string name="setup_subtitle">Bong bóng chat Gemini nổi trên mọi ứng dụng Android.</string>
+
+    <string name="overlay_guide_title">Cấp quyền Hiển thị trên ứng dụng khác</string>
+    <string name="overlay_guide_why">Android yêu cầu quyền SYSTEM_ALERT_WINDOW để bong bóng Gemini có thể nổi đè lên các app khác giống Messenger.</string>
+    <string name="overlay_guide_steps">1. Bấm nút bên dưới để mở Cài đặt Android.\n2. Tìm \"Gemini Chat Bubble\" trong danh sách.\n3. Bật \"Cho phép hiển thị trên ứng dụng khác\".\n4. Bấm Quay lại để trở về đây.</string>
+    <string name="overlay_guide_oem_note">Lưu ý máy Xiaomi/MIUI, Oppo/ColorOS, Vivo: nếu bong bóng không hiện khi thu nhỏ app, hãy bật thêm \"Hiển thị cửa sổ bật lên khi chạy nền\" hoặc Tự khởi chạy trong Thông tin ứng dụng.</string>
+    <string name="grant_overlay_button">Mở cài đặt cấp quyền</string>
+    <string name="overlay_granted">Đã cấp quyền hiển thị nổi!</string>
+
+    <string name="checklist_overlay">Hiển thị trên ứng dụng khác</string>
+    <string name="checklist_notifications">Quyền thông báo dịch vụ nền</string>
+    <string name="grant_notifications_short">Cấp quyền</string>
+    <string name="checklist_api_key">Đã lưu Gemini API key trên máy</string>
+
+    <string name="api_key_section_title">Gemini API Key</string>
+    <string name="get_api_key_link">Lấy Key ↗</string>
+    <string name="api_key_label">GEMINI_API_KEY</string>
+    <string name="show_key">Hiện</string>
+    <string name="hide_key">Ẩn</string>
+    <string name="save_key_button">Lưu</string>
+    <string name="verify_key_button">Kiểm tra</string>
+    <string name="delete_key_button">Xóa</string>
+    <string name="verifying_key">Đang kiểm tra key…</string>
+    <string name="key_verify_ok">✓ API key hợp lệ và kết nối model thành công.</string>
+    <string name="key_saved_status">✓ Đã lưu API key (mã hóa bằng Android Keystore).</string>
+    <string name="key_cleared_status">Đã xóa API key khỏi thiết bị.</string>
+
+    <string name="model_section_title">Model Gemini</string>
+    <string name="model_label">Tên model Gemini</string>
+
+    <string name="start_bubble_button">Bật Bong bóng</string>
+    <string name="stop_bubble_button">Tắt Bong bóng</string>
+    <string name="bubble_started">Đã bật bong bóng chat Gemini!</string>
+
+    <string name="bubble_content_description">Bong bóng chat Gemini</string>
+    <string name="dismiss_bubble_description">Thả vào đây để tắt bong bóng</string>
+    <string name="notification_channel_name">Dịch vụ Bong bóng Gemini</string>
+    <string name="notification_channel_description">Giữ bong bóng chat Gemini hoạt động ổn định.</string>
+    <string name="notification_title">Bong bóng Gemini đang bật</string>
+    <string name="notification_text">Chạm vào bong bóng nổi bất cứ lúc nào để hỏi Gemini.</string>
+    <string name="notification_action_open_chat">Mở chat</string>
+    <string name="notification_action_stop">Tắt</string>
+
+    <string name="mini_chat_title">Gemini Bubble</string>
+    <string name="clear_chat_description">Xóa cuộc trò chuyện</string>
+    <string name="close_mini_chat">Đóng khung chat</string>
+    <string name="mini_chat_hint">Hỏi Gemini hoặc dán văn bản…</string>
+    <string name="paste_clipboard_description">Dán nhanh từ Clipboard</string>
+    <string name="send_prompt">Gửi</string>
+    <string name="mini_chat_placeholder">Nhập câu hỏi nhanh hoặc bấm biểu tượng clipboard để dán chữ vừa copy.</string>
+    <string name="thinking_label">Đang suy nghĩ…</string>
+    <string name="copy_answer">Copy</string>
+    <string name="copied">Đã copy câu trả lời</string>
+    <string name="clipboard_empty">Clipboard đang trống.</string>
+    <string name="open_app_button">Mở app</string>
+    <string name="chat_you_prefix">Bạn: %1$s</string>
+
+    <string name="err_missing_key">Chưa có Gemini API key. Bấm Mở app để nhập key.</string>
+    <string name="err_invalid_key">API key không hợp lệ hoặc thiếu quyền. Vui lòng kiểm tra lại trong app.</string>
+    <string name="err_model_not_found">Không tìm thấy model. Vui lòng kiểm tra tên model trong app.</string>
+    <string name="err_quota">Vượt quá hạn mức hoặc giới hạn tốc độ (429). Thử lại sau nhé.</string>
+    <string name="err_network">Lỗi kết nối mạng. Vui lòng kiểm tra Internet.</string>
+    <string name="err_stopped">Đã hủy yêu cầu.</string>
+    <string name="err_blocked">Gemini không thể trả lời nội dung này (%1$s).</string>
+    <string name="err_empty">Không nhận được nội dung phản hồi từ Gemini.</string>
+</resources>
