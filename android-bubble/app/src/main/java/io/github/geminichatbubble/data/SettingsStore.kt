@@ -10,11 +10,9 @@ class SettingsStore(context: Context) {
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
     var model: String
-        get() = prefs.getString(KEY_MODEL, GeminiClient.DEFAULT_MODEL)
-            ?.takeIf { it.isNotBlank() }
-            ?: GeminiClient.DEFAULT_MODEL
+        get() = GeminiClient.normalizeModelName(prefs.getString(KEY_MODEL, GeminiClient.DEFAULT_MODEL))
         set(value) {
-            val cleaned = value.trim().ifEmpty { GeminiClient.DEFAULT_MODEL }
+            val cleaned = GeminiClient.normalizeModelName(value)
             prefs.edit().putString(KEY_MODEL, cleaned).apply()
         }
 

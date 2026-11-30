@@ -23,8 +23,8 @@
     <string name="save_key_button">Lưu</string>
     <string name="verify_key_button">Kiểm tra</string>
     <string name="delete_key_button">Xóa</string>
-    <string name="verifying_key">Đang kiểm tra key…</string>
-    <string name="key_verify_ok">✓ API key hợp lệ và kết nối model thành công.</string>
+    <string name="verifying_key">Đang kiểm tra key &amp; generateContent…</string>
+    <string name="key_verify_ok">✓ API key hợp lệ và model \"%1$s\" phản hồi generateContent thành công (đã lưu).</string>
     <string name="key_saved_status">✓ Đã lưu API key (mã hóa bằng Android Keystore).</string>
     <string name="key_cleared_status">Đã xóa API key khỏi thiết bị.</string>
 
@@ -60,10 +60,11 @@
 
     <string name="err_missing_key">Chưa có Gemini API key. Bấm Mở app để nhập key.</string>
     <string name="err_invalid_key">API key không hợp lệ hoặc thiếu quyền. Vui lòng kiểm tra lại trong app.</string>
-    <string name="err_model_not_found">Không tìm thấy model. Vui lòng kiểm tra tên model trong app.</string>
+    <string name="err_model_not_found">Không tìm thấy model \"%1$s\" trên endpoint generateContent (HTTP 404). Vui lòng kiểm tra hoặc đổi model trong app.</string>
     <string name="err_quota">Vượt quá hạn mức hoặc giới hạn tốc độ (429). Thử lại sau nhé.</string>
     <string name="err_network">Lỗi kết nối mạng. Vui lòng kiểm tra Internet.</string>
     <string name="err_stopped">Đã hủy yêu cầu.</string>
     <string name="err_blocked">Gemini không thể trả lời nội dung này (%1$s).</string>
     <string name="err_empty">Không nhận được nội dung phản hồi từ Gemini.</string>
+    <string name="err_raw_detail">Chi tiết lỗi gốc: %1$s</string>
 </resources>

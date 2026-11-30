@@ -30,6 +30,7 @@ import io.github.geminichatbubble.data.ApiKeyStore
 import io.github.geminichatbubble.data.ChatTurn
 import io.github.geminichatbubble.data.ErrorMessages
 import io.github.geminichatbubble.data.GeminiClient
+import io.github.geminichatbubble.data.GeminiException
 import io.github.geminichatbubble.data.SettingsStore
 import io.github.geminichatbubble.data.SystemPrompt
 import kotlinx.coroutines.CoroutineScope
@@ -298,6 +299,9 @@ class MiniChatWindow(
                 tvAnswer.setTextColor(ContextCompat.getColor(context, R.color.error))
                 tvAnswer.text = ErrorMessages.friendlyError(context, err)
                 btnCopy.visibility = View.GONE
+                if (err is GeminiException && (err.httpCode == 404 || err.httpCode == 403 || err.httpCode == 400)) {
+                    btnOpenApp.visibility = View.VISIBLE
+                }
             }
 
             updateSendEnabled()

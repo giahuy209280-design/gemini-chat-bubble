@@ -1,4 +1,4 @@
-const CACHE_NAME = "gemini-bubble-v2";
+const CACHE_NAME = "gemini-bubble-v3";
 const APP_SHELL = [
   "./",
   "./index.html",

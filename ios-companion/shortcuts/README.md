@@ -60,11 +60,10 @@ Calls Gemini directly inside iOS and shows a native pop-up alert.
 
 1. Add **Ask for Input** (Text) — or **Get Clipboard**.
 2. Add **Get Contents of URL**:
-   - **URL:** `https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent`
+   - **URL:** `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=YOUR_API_KEY`
    - **Method:** `POST`
    - **Headers:**
      - `Content-Type`: `application/json`
-     - `x-goog-api-key`: `YOUR_API_KEY`
    - **Request Body (JSON):** build `contents` → array of object `{ parts: [ { text: Provided Input } ] }`.
 3. Parse `candidates[1].content.parts[1].text` with **Get Dictionary Value** and show via **Show Result**.
 

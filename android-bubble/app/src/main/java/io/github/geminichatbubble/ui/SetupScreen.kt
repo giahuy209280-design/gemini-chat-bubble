@@ -173,9 +173,11 @@ fun SetupScreen(
                         Button(
                             onClick = {
                                 val trimmed = apiKeyInput.trim()
+                                val normalizedModel = GeminiClient.normalizeModelName(modelInput)
+                                modelInput = normalizedModel
                                 apiKeyStore.saveApiKey(trimmed)
                                 keySaved = apiKeyStore.hasApiKey()
-                                settingsStore.model = modelInput
+                                settingsStore.model = normalizedModel
                                 verifyMessage = resources.getString(
                                     if (keySaved) R.string.key_saved_status else R.string.key_cleared_status
                                 )
@@ -189,18 +191,27 @@ fun SetupScreen(
                         OutlinedButton(
                             enabled = !isVerifying && apiKeyInput.isNotBlank(),
                             onClick = {
+                                val trimmedKey = apiKeyInput.trim()
+                                val normalizedModel = GeminiClient.normalizeModelName(modelInput)
+                                modelInput = normalizedModel
                                 isVerifying = true
                                 verifyMessage = resources.getString(R.string.verifying_key)
                                 verifyIsSuccess = true
                                 scope.launch {
                                     val result = geminiClient.verify(
-                                        apiKey = apiKeyInput.trim(),
-                                        model = modelInput.trim().ifEmpty { GeminiClient.DEFAULT_MODEL }
+                                        apiKey = trimmedKey,
+                                        model = normalizedModel
                                     )
                                     isVerifying = false
-                                    result.onSuccess {
+                                    result.onSuccess { verifiedModel ->
+                                        apiKeyStore.saveApiKey(trimmedKey)
+                                        keySaved = apiKeyStore.hasApiKey()
+                                        settingsStore.model = verifiedModel
                                         verifyIsSuccess = true
-                                        verifyMessage = resources.getString(R.string.key_verify_ok)
+                                        verifyMessage = resources.getString(
+                                            R.string.key_verify_ok,
+                                            verifiedModel
+                                        )
                                     }.onFailure { err ->
                                         verifyIsSuccess = false
                                         verifyMessage = ErrorMessages.friendlyError(context, err)

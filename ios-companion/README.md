@@ -12,14 +12,14 @@ To deliver a fast, one-tap "chat bubble" experience on iPhone without needing a 
 ## PWA Features
 
 - **Neumorphic Portrait UI**: Light & dark themes (`prefers-color-scheme`), subtle animated ambient background blobs (`prefers-reduced-motion` respected), and touch-friendly controls.
-- **Settings Bottom-Sheet**: Configure your own `GEMINI_API_KEY`, pick from `gemini-2.5-flash` (default), `gemini-2.5-flash-lite`, `gemini-2.5-pro`, `gemini-flash-latest`, or enter a custom model, switch UI/prompt language (`vi` / `en`), and verify your key inline.
+- **Settings Bottom-Sheet**: Configure your own `GEMINI_API_KEY`, pick from `gemini-2.5-flash` (default), `gemini-2.5-pro`, `gemini-2.0-flash`, or enter a custom model, switch UI/prompt language (`vi` / `en`), and verify `generateContent` inline.
 - **3 Quick Actions**: **Dịch nhanh** (`translate`), **Tóm tắt** (`summarize`), and **Giải thích ngắn** (`explain`) automatically read from the input box or clipboard (`navigator.clipboard.readText()`).
 - **Bubble-Optimized Replies**: Applies `/shared-prompts` system prompt, renders safe Markdown, and includes **Copy** + **Mở rộng chi tiết** (*Expand details*) buttons on each answer.
 - **Custom Modals**: Replaces native browser `alert()` / `confirm()` with accessible neumorphic dialogs.
 
 ## `localStorage` Keys
 
-- `GEMINI_API_KEY` — Your Gemini API key (sent only in the `x-goog-api-key` header to `https://generativelanguage.googleapis.com`).
+- `GEMINI_API_KEY` — Your Gemini API key (sent directly to `https://generativelanguage.googleapis.com`).
 - `GEMINI_MODEL` — Selected model name (default `gemini-2.5-flash`).
 - `GEMINI_BUBBLE_LANG` — Interface & system prompt language (`vi` or `en`).
 

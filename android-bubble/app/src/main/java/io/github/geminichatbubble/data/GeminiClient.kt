@@ -18,10 +18,15 @@ import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
-class GeminiException(val httpCode: Int, message: String) : Exception(message)
+class GeminiException(
+    val httpCode: Int,
+    val apiStatus: String?,
+    val rawMessage: String,
+    val modelName: String? = null
+) : Exception(rawMessage)
 
 /**
- * Lightweight OkHttp client for calling the Gemini REST API directly from the device.
+ * Lightweight OkHttp client for calling the Gemini v1beta REST API directly from the device.
  */
 class GeminiClient {
 
@@ -31,8 +36,8 @@ class GeminiClient {
         systemPrompt: String,
         history: List<ChatTurn>
     ): String {
-        val encodedModel = URLEncoder.encode(model.trim().ifEmpty { DEFAULT_MODEL }, "UTF-8")
-        val endpoint = "$BASE_URL/models/$encodedModel:generateContent"
+        val modelName = normalizeModelName(model)
+        val endpoint = buildGenerateContentUrl(modelName, apiKey)
 
         val payload = JSONObject().apply {
             put(
@@ -57,12 +62,11 @@ class GeminiClient {
 
         val request = Request.Builder()
             .url(endpoint)
-            .addHeader("x-goog-api-key", apiKey)
             .post(payload.toRequestBody(JSON_MEDIA_TYPE))
             .build()
 
         // TODO: Add streaming support via streamGenerateContent (SSE) in Phase 4.
-        return executeCancellable(request) { responseBody ->
+        return executeCancellable(request, modelName) { responseBody ->
             val root = JSONObject(responseBody)
             val candidates = root.optJSONArray("candidates")
             val firstCandidate = candidates?.optJSONObject(0)
@@ -91,27 +95,42 @@ class GeminiClient {
                     ?.takeIf { it.isNotBlank() && it != "STOP" }
 
             if (blockReason != null) {
-                throw GeminiException(0, "BLOCKED:$blockReason")
+                throw GeminiException(0, blockReason, "BLOCKED:$blockReason", modelName)
             }
-            throw GeminiException(0, "EMPTY")
+            throw GeminiException(0, null, "EMPTY", modelName)
         }
     }
 
-    suspend fun verify(apiKey: String, model: String): Result<Unit> = withContext(Dispatchers.IO) {
+    /**
+     * Verifies both the API key and that [model] actively supports `generateContent`
+     * using the exact same POST endpoint used by chat messages.
+     */
+    suspend fun verify(apiKey: String, model: String): Result<String> = withContext(Dispatchers.IO) {
         runCatching {
-            val encodedModel = URLEncoder.encode(model.trim().ifEmpty { DEFAULT_MODEL }, "UTF-8")
+            val modelName = normalizeModelName(model)
+            val endpoint = buildGenerateContentUrl(modelName, apiKey)
+            val pingPayload = JSONObject().put(
+                "contents",
+                JSONArray().put(
+                    JSONObject().apply {
+                        put("role", "user")
+                        put("parts", JSONArray().put(JSONObject().put("text", "Hi")))
+                    }
+                )
+            ).toString()
+
             val request = Request.Builder()
-                .url("$BASE_URL/models/$encodedModel")
-                .addHeader("x-goog-api-key", apiKey)
-                .get()
+                .url(endpoint)
+                .post(pingPayload.toRequestBody(JSON_MEDIA_TYPE))
                 .build()
 
-            executeCancellable(request) { Unit }
+            executeCancellable(request, modelName) { modelName }
         }
     }
 
     private suspend fun <T> executeCancellable(
         request: Request,
+        modelName: String,
         onSuccess: (String) -> T
     ): T = suspendCancellableCoroutine { cont ->
         val call = httpClient.newCall(request)
@@ -128,11 +147,23 @@ class GeminiClient {
                 response.use { res ->
                     val rawBody = res.body?.string().orEmpty()
                     if (!res.isSuccessful) {
-                        val apiMessage = runCatching {
-                            JSONObject(rawBody).optJSONObject("error")?.optString("message", "")
-                        }.getOrNull()?.takeIf { it.isNotBlank() } ?: "HTTP ${res.code}"
+                        var apiStatus: String? = null
+                        var apiMessage: String? = null
+                        runCatching {
+                            val errObj = JSONObject(rawBody).optJSONObject("error")
+                            apiStatus = errObj?.optString("status", "")?.takeIf { it.isNotBlank() }
+                            apiMessage = errObj?.optString("message", "")?.takeIf { it.isNotBlank() }
+                        }
+                        val finalMessage = apiMessage ?: rawBody.take(240).ifBlank { "HTTP ${res.code}" }
                         if (cont.isActive) {
-                            cont.resumeWithException(GeminiException(res.code, apiMessage))
+                            cont.resumeWithException(
+                                GeminiException(
+                                    httpCode = res.code,
+                                    apiStatus = apiStatus,
+                                    rawMessage = finalMessage,
+                                    modelName = modelName
+                                )
+                            )
                         }
                         return
                     }
@@ -153,13 +184,39 @@ class GeminiClient {
         const val DEFAULT_MODEL = "gemini-2.5-flash"
         val PRESET_MODELS = listOf(
             "gemini-2.5-flash",
-            "gemini-2.5-flash-lite",
             "gemini-2.5-pro",
-            "gemini-flash-latest"
+            "gemini-2.0-flash"
         )
         private const val MAX_HISTORY_TURNS = 20
         private const val BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
         private val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
+
+        private val HOST_PREFIX_REGEX = Regex("^https?://[^/]+/", RegexOption.IGNORE_CASE)
+        private val VERSION_PREFIX_REGEX = Regex("^/?(?:v1beta|v1)/", RegexOption.IGNORE_CASE)
+        private val MODELS_PREFIX_REGEX = Regex("^(?:models/)+", RegexOption.IGNORE_CASE)
+        private val SUFFIX_REGEX = Regex("[:/?#].*$")
+
+        /**
+         * Strips accidental `models/`, `v1/`, `v1beta/` prefixes or `:generateContent` suffixes
+         * so the final URL never contains `models/models/` or `v1/`.
+         */
+        fun normalizeModelName(rawModel: String?): String {
+            var cleaned = rawModel.orEmpty().trim()
+            cleaned = cleaned.replace(HOST_PREFIX_REGEX, "")
+            cleaned = cleaned.replace(VERSION_PREFIX_REGEX, "")
+            cleaned = cleaned.replace(MODELS_PREFIX_REGEX, "")
+            cleaned = cleaned.replace(SUFFIX_REGEX, "").trim()
+            if (cleaned.isEmpty() || cleaned == "gemini-flash-latest") {
+                return DEFAULT_MODEL
+            }
+            return cleaned
+        }
+
+        fun buildGenerateContentUrl(rawModel: String, apiKey: String): String {
+            val modelName = normalizeModelName(rawModel)
+            val encodedKey = URLEncoder.encode(apiKey.trim(), "UTF-8")
+            return "$BASE_URL/models/$modelName:generateContent?key=$encodedKey"
+        }
 
         private val httpClient: OkHttpClient by lazy {
             OkHttpClient.Builder()

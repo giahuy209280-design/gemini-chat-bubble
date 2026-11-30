@@ -45,12 +45,49 @@ const STORAGE_KEYS = {
 
 const PRESET_MODELS = [
   "gemini-2.5-flash",
-  "gemini-2.5-flash-lite",
   "gemini-2.5-pro",
-  "gemini-flash-latest"
+  "gemini-2.0-flash"
 ];
 
 const DEFAULT_MODEL = "gemini-2.5-flash";
+
+function normalizeModelName(rawModel) {
+  let cleaned = String(rawModel || "").trim();
+  cleaned = cleaned.replace(/^https?:\/\/[^/]+\//i, "");
+  cleaned = cleaned.replace(/^\/?(?:v1beta|v1)\//i, "");
+  cleaned = cleaned.replace(/^(?:models\/)+/i, "");
+  cleaned = cleaned.replace(/[:/?#].*$/, "").trim();
+  if (!cleaned || cleaned === "gemini-flash-latest") {
+    return DEFAULT_MODEL;
+  }
+  return cleaned;
+}
+
+function buildGenerateContentUrl(rawModel, apiKey) {
+  const modelName = normalizeModelName(rawModel);
+  const cleanKey = String(apiKey || "").trim();
+  return `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(cleanKey)}`;
+}
+
+function redactSecret(text) {
+  return String(text || "").replace(/([?&]key=)[^&\s]+/gi, "$1***");
+}
+
+function formatApiErrorDetail(err) {
+  if (!err) return "";
+  if (typeof err.status === "number" && err.status > 0) {
+    const statusTag = err.apiStatus
+      ? `HTTP ${err.status} (${err.apiStatus})`
+      : `HTTP ${err.status}`;
+    const rawMsg = redactSecret(err.rawMessage || err.message || "");
+    return rawMsg && rawMsg !== `HTTP ${err.status}`
+      ? `${statusTag}: ${rawMsg}`
+      : statusTag;
+  }
+  const errName = err.name && err.name !== "Error" ? err.name : "NetworkError";
+  const msg = redactSecret(err.message || "");
+  return msg ? `${errName}: ${msg}` : errName;
+}
 
 const I18N = {
   vi: {
@@ -109,9 +146,9 @@ const I18N = {
     deletedKeyToast: "Đã xóa API key",
     testingKey: "Đang kiểm tra…",
     enterKeyFirst: "Vui lòng nhập API key trước khi kiểm tra.",
-    keyValidMsg: "✓ API key hợp lệ và kết nối model thành công.",
+    keyValidMsg: "✓ API key hợp lệ và model \"{model}\" phản hồi generateContent thành công (đã lưu).",
     keyInvalidErr: "API key không hợp lệ hoặc chưa được cấp quyền.",
-    modelNotFoundErr: "Không tìm thấy model. Hãy kiểm tra tên model trong Cài đặt.",
+    modelNotFoundErr: "Không tìm thấy model \"{model}\" trên endpoint generateContent (HTTP 404). Hãy kiểm tra hoặc đổi model trong Cài đặt.",
     quotaErr: "Vượt quá hạn mức hoặc giới hạn tốc độ (429). Vui lòng thử lại sau.",
     networkErr: "Không có kết nối mạng. Vui lòng kiểm tra Internet rồi thử lại.",
     stoppedMsg: "Đã dừng.",
@@ -177,9 +214,9 @@ const I18N = {
     deletedKeyToast: "API key deleted",
     testingKey: "Testing…",
     enterKeyFirst: "Please enter an API key before testing.",
-    keyValidMsg: "✓ API key is valid and model is reachable.",
+    keyValidMsg: "✓ API key is valid and model \"{model}\" responded to generateContent (saved).",
     keyInvalidErr: "Invalid API key or missing permission.",
-    modelNotFoundErr: "Model not found. Please check the model name in Settings.",
+    modelNotFoundErr: "Model \"{model}\" was not found on generateContent (HTTP 404). Please check or switch the model in Settings.",
     quotaErr: "Rate limit or quota exceeded (429). Please try again shortly.",
     networkErr: "Network error. Please check your connection and try again.",
     stoppedMsg: "Stopped.",
@@ -368,9 +405,10 @@ if (typeof document !== "undefined") {
   function getConfig() {
     const savedLang = localStorage.getItem(STORAGE_KEYS.lang);
     const lang = savedLang === "vi" || savedLang === "en" ? savedLang : detectDefaultLang();
+    const rawModel = localStorage.getItem(STORAGE_KEYS.model) || DEFAULT_MODEL;
     return {
-      apiKey: localStorage.getItem(STORAGE_KEYS.apiKey) || "",
-      model: localStorage.getItem(STORAGE_KEYS.model) || DEFAULT_MODEL,
+      apiKey: (localStorage.getItem(STORAGE_KEYS.apiKey) || "").trim(),
+      model: normalizeModelName(rawModel),
       lang
     };
   }
@@ -696,7 +734,7 @@ if (typeof document !== "undefined") {
     return row;
   }
 
-  function createErrorBubble(message, { showSettingsBtn = false } = {}) {
+  function createErrorBubble(message, { detailText = "", showSettingsBtn = false } = {}) {
     const row = document.createElement("div");
     row.className = "msg-row msg-row-error";
 
@@ -706,6 +744,13 @@ if (typeof document !== "undefined") {
     const textSpan = document.createElement("span");
     textSpan.textContent = message;
     bubble.appendChild(textSpan);
+
+    if (detailText) {
+      const detailCode = document.createElement("code");
+      detailCode.className = "msg-error-detail";
+      detailCode.textContent = detailText;
+      bubble.appendChild(detailCode);
+    }
 
     if (showSettingsBtn) {
       const btn = document.createElement("button");
@@ -794,8 +839,10 @@ if (typeof document !== "undefined") {
     activeAbortController = controller;
     const timeoutId = setTimeout(() => controller.abort(), 60000);
 
+    const modelName = normalizeModelName(model);
+
     try {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+      const endpoint = buildGenerateContentUrl(modelName, apiKey);
       const sysPrompt =
         (activePrompts.systemPrompt && activePrompts.systemPrompt[lang]) ||
         EMBEDDED_PROMPTS.systemPrompt.en;
@@ -803,8 +850,7 @@ if (typeof document !== "undefined") {
       const response = await fetch(endpoint, {
         method: "POST",
         headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": apiKey
+          "Content-Type": "application/json"
         },
         body: JSON.stringify({
           system_instruction: { parts: [{ text: sysPrompt }] },
@@ -816,9 +862,12 @@ if (typeof document !== "undefined") {
 
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
-        const apiErrMsg = (data && data.error && data.error.message) || `HTTP ${response.status}`;
+        const errObj = (data && data.error) || {};
+        const apiErrMsg = errObj.message || `HTTP ${response.status}`;
         const err = new Error(apiErrMsg);
         err.status = response.status;
+        err.apiStatus = errObj.status || "";
+        err.rawMessage = errObj.message || "";
         throw err;
       }
 
@@ -838,22 +887,32 @@ if (typeof document !== "undefined") {
       conversationHistory.pop();
       typingRow.remove();
 
+      const rawDetail = formatApiErrorDetail(err);
+
       if (err && err.name === "AbortError") {
         createErrorBubble(t("stoppedMsg"));
       } else if (!navigator.onLine || (err && err.name === "TypeError")) {
-        createErrorBubble(t("networkErr"));
+        createErrorBubble(t("networkErr"), { detailText: rawDetail });
       } else if (
         err &&
         (err.status === 403 ||
           (err.status === 400 && /api key not valid/i.test(err.message || "")))
       ) {
-        createErrorBubble(t("keyInvalidErr"), { showSettingsBtn: true });
+        createErrorBubble(t("keyInvalidErr"), {
+          detailText: rawDetail,
+          showSettingsBtn: true
+        });
       } else if (err && err.status === 404) {
-        createErrorBubble(t("modelNotFoundErr"), { showSettingsBtn: true });
+        createErrorBubble(t("modelNotFoundErr").replace("{model}", modelName), {
+          detailText: rawDetail,
+          showSettingsBtn: true
+        });
       } else if (err && err.status === 429) {
-        createErrorBubble(t("quotaErr"));
+        createErrorBubble(t("quotaErr"), { detailText: rawDetail });
       } else {
-        createErrorBubble((err && err.message) || t("emptyReplyMsg"));
+        createErrorBubble(redactSecret((err && err.message) || t("emptyReplyMsg")), {
+          detailText: err && err.status ? rawDetail : ""
+        });
       }
     } finally {
       clearTimeout(timeoutId);
@@ -946,15 +1005,16 @@ if (typeof document !== "undefined") {
 
   function getSelectedSettingsModel() {
     if (modelSelect.value === "__custom__") {
-      return customModelInput.value.trim() || DEFAULT_MODEL;
+      return normalizeModelName(customModelInput.value);
     }
-    return modelSelect.value || DEFAULT_MODEL;
+    return normalizeModelName(modelSelect.value);
   }
 
   async function testSettingsApiKey() {
     const key = apiKeyInput.value.trim() || getConfig().apiKey;
-    const model = getSelectedSettingsModel();
+    const modelName = getSelectedSettingsModel();
     keyCheckStatus.hidden = false;
+    keyCheckStatus.innerHTML = "";
 
     if (!key) {
       keyCheckStatus.className = "key-check-status is-err";
@@ -966,20 +1026,55 @@ if (typeof document !== "undefined") {
     keyCheckStatus.textContent = t("testingKey");
 
     try {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}`;
+      const url = buildGenerateContentUrl(modelName, key);
       const res = await fetch(url, {
-        method: "GET",
-        headers: { "x-goog-api-key": key }
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ text: "Hi" }] }]
+        })
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error((data && data.error && data.error.message) || `HTTP ${res.status}`);
+        const errObj = (data && data.error) || {};
+        const err = new Error(errObj.message || `HTTP ${res.status}`);
+        err.status = res.status;
+        err.apiStatus = errObj.status || "";
+        err.rawMessage = errObj.message || "";
+        throw err;
       }
+
+      // Persist verified key & normalized model immediately so closing the sheet keeps them in sync
+      localStorage.setItem(STORAGE_KEYS.apiKey, key);
+      localStorage.setItem(STORAGE_KEYS.model, modelName);
+      applyI18n();
+
       keyCheckStatus.className = "key-check-status is-ok";
-      keyCheckStatus.textContent = t("keyValidMsg");
+      keyCheckStatus.textContent = t("keyValidMsg").replace("{model}", modelName);
     } catch (err) {
       keyCheckStatus.className = "key-check-status is-err";
-      keyCheckStatus.textContent = (err && err.message) || t("keyInvalidErr");
+      keyCheckStatus.textContent = "";
+
+      let friendly = t("keyInvalidErr");
+      if (!navigator.onLine || (err && err.name === "TypeError")) {
+        friendly = t("networkErr");
+      } else if (err && err.status === 404) {
+        friendly = t("modelNotFoundErr").replace("{model}", modelName);
+      } else if (err && err.status === 429) {
+        friendly = t("quotaErr");
+      }
+
+      const mainLine = document.createElement("span");
+      mainLine.textContent = friendly;
+      keyCheckStatus.appendChild(mainLine);
+
+      const rawDetail = formatApiErrorDetail(err);
+      if (rawDetail) {
+        const detailEl = document.createElement("code");
+        detailEl.className = "key-check-detail";
+        detailEl.textContent = rawDetail;
+        keyCheckStatus.appendChild(detailEl);
+      }
     }
   }
 
@@ -1164,6 +1259,8 @@ if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     renderMarkdown,
     escapeHtml,
-    buildQuickActionPrompt
+    buildQuickActionPrompt,
+    normalizeModelName,
+    buildGenerateContentUrl
   };
 }

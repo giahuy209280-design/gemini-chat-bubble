@@ -58,11 +58,10 @@ Hiển thị câu trả lời của Gemini ngay bằng pop-up của iOS.
 
 1. Thêm **Hỏi đầu vào (Ask for Input)** hoặc **Lấy bảng nhớ tạm**.
 2. Thêm **Lấy nội dung của URL (Get Contents of URL)**:
-   - **URL:** `https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent`
+   - **URL:** `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=YOUR_API_KEY`
    - **Phương thức:** `POST`
    - **Tiêu đề (Headers):**
      - `Content-Type`: `application/json`
-     - `x-goog-api-key`: `YOUR_API_KEY`
    - **Nội dung yêu cầu (JSON):** truyền `contents` → `parts` → `text`.
 3. Lấy giá trị `candidates[1].content.parts[1].text` bằng **Lấy giá trị từ điển (Get Dictionary Value)** rồi dùng **Hiển thị kết quả (Show Result)**.
 
